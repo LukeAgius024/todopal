@@ -9,6 +9,94 @@ use com\icemalta\todopal\model\DBConnect;
 
 class User implements JsonSerializable
 {
+    private static $db;
+    private int $id;
+    private string $email;
+    private string $password;
+    private string $accessLevel = 'user';
+
+    public function __construct(string $email, string $password, ?string $accessLevel = 'user', ?int $id = 0) {
+        $this->email = $email;
+        $this->password = $password;
+        $this->accessLevel = $accessLevel;
+        $this->id = $id;
+        self::$db = DBConnect::getInstance()->getConnection();        
+    }
+    public function jsonSerialize(): array 
+    {
+        return [
+            'id'=>$this->id,
+            'email'=>$this->email,
+            'accessLevel'=>$this->accessLevel
+        ];
+    } 
+
+    //Parameters - An instance of the User object
+    //Objective - Save an Instance of a user to the Database
+    //Behaviour - If user id is 0 it is a new entry, otherwise it is an update.
+    //Returns -  The User instance (modified) with the id generated from the DB
+    public static function save(User $user): User
+    {
+        $hashed = password_hash($user->password, PASSWORD_DEFAULT);
+        if ($user->getId() === 0) {
+            // Inserting a new user
+            $sql = 'INSERT INTO User(email, password, accessLevel) VALUES (:email, :password, :accessLevel)';
+            $sth = self::$db->prepare($sql);
+        } else {
+            // Updating an existing user
+            $sql = 'UPDATE User SET email = :email, password = :password, accessLevel = :accessLevel WHERE id = :id';
+            $sth = self::$db->prepare($sql);
+            $sth->bindValue('id', $user->getId());
+        }
+        $sth->bindValue('email', $user->getEmail());
+        $sth->bindValue('password', $hashed);
+        $sth->bindValue('accessLevel', $user->getAccessLevel());
+        $sth->execute();
+
+        //get the User id from the database and place it in the User instance.
+        if ($sth->rowCount() > 0 && $user->getId() === 0) {
+            $user->setId(self::$db->lastInsertId());
+        }
+        return $user;
+    }
+
+
+    //Parameters - An instance of the User object
+    //Objective - Verifies if this user is in the DB and that given password matches.
+    //Behaviour - If the email is in the DB and Password matches, it returns a new authenticated User.
+    //Returns -  A new authenticated User instance, or null.
+    public static function authenticate(User $user): ?User
+    {
+        $sql = 'SELECT * FROM User WHERE email = :email';
+        $sth = self::$db->prepare($sql);
+        $sth->bindValue('email', $user->getEmail());
+        $sth->execute();
+        $result = $sth->fetch(PDO::FETCH_OBJ);
+
+        if ($result && password_verify($user->password, $result->password)) {
+            return new User(
+                $result->email,
+                $result->password,
+                $result->accessLevel,
+                $result->id
+            );
+        }
+        return null;
+    }
+
+    //Parameters - An instance of the User object
+    //Objective - Deletes a User from the DB.
+    //Behaviour - Searches for a User in the DB and if present deletes it..
+    //Returns -  True if Delete was Successful, or False if User was not found
+    public static function delete(User $user): bool
+    {
+        $sql = 'DELETE FROM User WHERE id = :id';
+        $sth = self::$db->prepare($sql);
+        $sth->bindValue('id', $user->getId());
+        $sth->execute();
+        return $sth->rowCount() > 0;
+    }
+
 
     public function getId(): int
     {
