@@ -83,6 +83,23 @@ class Todo implements JsonSerializable
         return $todos;
     }
 
+    //Parameters - An instance of the todo object
+    //Objective - To load a todo object from DB
+    //Behaviour - If the userID and the specific todo id is in the Todo Table in DB, it returns this Todo object.
+    //Returns -  A single Todo object, or a null.  
+    public static function loadSingle(Todo $todo): ?Todo
+    {
+        $sql = 'SELECT userId, title, notes, birth, complete, id 
+                FROM Todo WHERE userId = :userId AND id = :id';
+        $sth = self::$db->prepare($sql);
+        $sth->bindValue('userId', $todo->getUserId());
+        $sth->bindValue('id', $todo->getId());
+        $sth->execute();
+        $todos = $sth->fetchAll(PDO::FETCH_FUNC, fn(...$fields) => new Todo(...$fields));
+        return $todos[0] ?? null;
+    }
+
+
     //Parameters - An instance of the Todo object
     //Objective - Deletes a Todo from the DB.
     //Behaviour - Searches for a Todo in the DB and if present deletes it..

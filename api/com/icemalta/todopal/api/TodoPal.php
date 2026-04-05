@@ -28,7 +28,7 @@ function sendResponse(mixed $data = null, int $code = 200, mixed $error = null):
     http_response_code($code);
 } 
 
-//todo to Read
+
 function checkToken(array $requestData): bool
 {
     if (!isset($requestData["user"]) || !isset($requestData["token"])) {
@@ -167,7 +167,13 @@ $endPoints["todo"] = function (string $requestMethod, array $requestData): void 
         
         if ($requestMethod === 'GET') {
             if($requestData['dataId']){
-                sendResponse(null, 501, 'Getting a specific Todo has not yet been implemented.');
+                $wantedTodo = new Todo(todoUserId: $userId, todoId: $requestData['dataId']);
+                $dbTodo = Todo::loadSingle($wantedTodo);
+                if($dbTodo === null) {
+                    sendResponse(null, 404, 'Requested Todo is not available.');
+                } else {
+                    sendResponse($dbTodo);
+                }
             } else {
                 // Get a todo
                 $todo = new Todo($userId);

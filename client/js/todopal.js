@@ -162,6 +162,8 @@ function bindHome() {
     });
 }
 
+///// Todo Functions //////
+
 function loadTodos() {
 
     // Verify authentication before fetching — redirects to login if token is invalid
@@ -282,6 +284,10 @@ function checkTodo(evt, localTodoId) {
         .catch(err => console.error(err));  // log any network or fetch errors
     });
 }
+
+
+
+///// User Functions //////
 
 function registerUser() {
     // Navigate to the registration view, then set up the form once it's rendered
