@@ -38,7 +38,7 @@ function checkToken(array $requestData): bool
     //check token that it is valid and not expired
     return AccessToken::verify($token);
 }
-
+ 
 /* Process data received with the request */
 $requestMethod = $_SERVER['REQUEST_METHOD'];
 switch($requestMethod) {
@@ -98,11 +98,55 @@ $endPoints['user'] = function (string $requestMethod, array $requestData): void 
         $user = User::save($user);
         sendResponse($user, 201);
     } elseif ($requestMethod === 'PATCH') {
-        // Edit an existing user
-        sendResponse(null, 501, 'Updating a user has not yet been implemented.');
+        //check if token is valid 
+        if (checkToken($requestData)) { 
+            //get the current user id which is logged in
+            $userId = $requestData['user'];
+            //load the current user object from the db
+            $dbUser = User::loadSingle($userId);
+            if($dbUser === null) {
+                sendResponse(null, 404, 'Requested User is not available.');
+            } else {
+                $email = $requestData['email'] ?? null;
+                $password = $requestData['password'] ?? null;
+                //check that a new password or email was sent in the request body
+                if(empty($password) && empty($email)) {
+                    sendResponse(null, 400, 'At least one field (email or password) is required.');
+                    return;
+                }
+                if(!empty($email)) {
+                    $dbUser->setEmail($email);
+                }
+                if(!empty($password)) {
+                    $dbUser->setPassword($password);
+                }
+                
+                $updatedUser = User::save($dbUser);
+                sendResponse($updatedUser);
+            }
+        } else {
+            //token has expired or is invalid
+            sendResponse(null, 403, 'Missing, invalid or expired token.');
+        }
     } elseif ($requestMethod === 'DELETE') {
         // Delete a user
-        sendResponse(null, 501, 'Deleting a user has not yet been implemented.');
+        if (checkToken($requestData)) { 
+            //get the current user id which is logged in
+            $userId = $requestData['user'];
+            //load the current user object from the db
+            $dbUser = User::loadSingle($userId);
+            if($dbUser === null) {
+                sendResponse(null, 404, 'Requested User is not available.');
+            } else {
+                $result = User::delete($dbUser);
+                sendResponse('User Deleted Successfully');
+            }
+        } else {
+            //token has expired or is invalid
+            sendResponse(null, 403, 'Missing, invalid or expired token.');
+        }
+
+        //sendResponse(null, 501, 'Deleting a user has not yet been implemented.');
     } else {
         sendResponse(null, 405, 'Method not allowed.');
     }
@@ -166,6 +210,7 @@ $endPoints["todo"] = function (string $requestMethod, array $requestData): void 
         $userId = $requestData['user'];    
         
         if ($requestMethod === 'GET') {
+            // Get a specific todo
             if($requestData['dataId']){
                 $wantedTodo = new Todo(todoUserId: $userId, todoId: $requestData['dataId']);
                 $dbTodo = Todo::loadSingle($wantedTodo);
@@ -175,7 +220,7 @@ $endPoints["todo"] = function (string $requestMethod, array $requestData): void 
                     sendResponse($dbTodo);
                 }
             } else {
-                // Get a todo
+                // Get all todos
                 $todo = new Todo($userId);
                 $todos = Todo::load($todo);
                 sendResponse($todos);
@@ -200,7 +245,7 @@ $endPoints["todo"] = function (string $requestMethod, array $requestData): void 
             $todoId = $requestData['dataId'];
             $todo = new Todo(todoUserId: $userId, todoId: $todoId);
             $todo = Todo::delete($todo);
-            sendResponse($todo);
+            sendResponse('Todo Deleted Successfully');
         } else {
             sendResponse(null, 405, 'Method not allowed.');
         }

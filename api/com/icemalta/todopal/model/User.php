@@ -60,7 +60,6 @@ class User implements JsonSerializable
         return $user;
     }
 
-
     //Parameters - An instance of the User object
     //Objective - Verifies if this user is in the DB and that given password matches.
     //Behaviour - If the email is in the DB and Password matches, it returns a new authenticated User.
@@ -97,6 +96,21 @@ class User implements JsonSerializable
         return $sth->rowCount() > 0;
     }
 
+    //Parameters - An instance of the User object
+    //Objective - To load a todo object from DB
+    //Behaviour - If the userID and the specific todo id is in the Todo Table in DB, it returns this Todo object.
+    //Returns -  A single User object, or a null.  
+    public static function loadSingle(int $id): ?User
+    {
+        self::$db = DBConnect::getInstance()->getConnection();  
+        $sql = 'SELECT email, password, accessLevel, id
+                FROM User WHERE id= :id';
+        $sth = self::$db->prepare($sql);
+        $sth->bindValue('id', $id);
+        $sth->execute();
+        $users = $sth->fetchAll(PDO::FETCH_FUNC, fn(...$fields) => new User(...$fields));
+        return $users[0] ?? null;
+    }
 
     public function getId(): int
     {
