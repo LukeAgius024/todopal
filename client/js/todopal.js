@@ -6,6 +6,7 @@ let todos = []; // In-memory cache of the current user's todos
 
 function init() {
     setInitialColorMode();
+    updateNavbar();
     checkAndRedirect('home', loadTodos); // Redirect if not authenticated, otherwise load todos
 }
 
@@ -18,6 +19,12 @@ function setInitialColorMode() {
         // Use the OS-level dark/light preference as the default
         toggleColorMode(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     }
+}
+
+//if user is logged in, display sign out button
+function updateNavbar() {
+    let token = localStorage.getItem('todopal_token'); // Check if a token exists in localStorage
+    document.getElementById('logoutBtn').style.display = token ? 'block' : 'none';
 }
 
 // Sets the Bootstrap theme, updates the toggle icon, and persists the choice
@@ -118,7 +125,7 @@ function bindLogin(redirect, cb) {
             // Store the token and user returned by the API for future authenticated requests
             localStorage.setItem('todopal_token', res.data.token);
             localStorage.setItem('todopal_user', res.data.user);
-
+            updateNavbar();
             // Navigate to the originally requested view and run the callback
             // e.g. showView('home').then(loadTodos)
             showView(redirect).then(cb);
@@ -162,8 +169,7 @@ function bindHome() {
     });
 }
 
-///// Todo Functions //////
-
+//Request ALL todos for the logged in user from API
 function loadTodos() {
 
     // Verify authentication before fetching — redirects to login if token is invalid
@@ -188,6 +194,7 @@ function loadTodos() {
     });
 }
 
+//display all todos 
 function displayTodos() {
     let html = ''; // start with empty string — will build up HTML here
 
@@ -200,7 +207,7 @@ function displayTodos() {
 
         // loop through each todo object in the global todos array
         for (const todo of todos) {
-            html += `<li class="list-group-item">
+            html += `<li class="list-group-item" id="todo-${arrId}">
                 <div class="row"> <!-- Bootstrap row — 3 columns: checkbox | content | delete -->
 
                     <!-- Col 1: Checkbox — ticked if todo is complete -->
@@ -214,8 +221,9 @@ function displayTodos() {
                                <!-- checked attribute added if todo.complete is true -->
                     </div>
 
-                    <!-- Col 10: Todo title and notes — strikethrough if complete -->
-                    <div class="col-10">
+                    <!-- Col 9: Todo title and notes — strikethrough if complete -->
+                    <div class="col-9">
+                        
                         <label class="form-check-label ${todo.complete ? 'completed' : ''}" 
                                for="checkbox-${arrId}">   <!-- links label to checkbox -->
                             ${todo.title}
@@ -229,6 +237,13 @@ function displayTodos() {
                     <div class="col-1 d-flex justify-content-center align-items-center">
                         <button onclick="deleteTodo(${arrId})" class="btn btn-danger">
                             <i class="bi bi-trash-fill"></i> <!-- Bootstrap trash icon -->
+                        </button>
+                    </div>
+
+                     <!-- Col 1: Edit button — passes arrId so editTodo knows which todo -->
+                    <div class="col-1 d-flex justify-content-center align-items-center">
+                        <button onclick="editTodo(${arrId})" class="btn btn-primary" id="edit-btn-${arrId}">
+                            <i class="bi bi-pencil"></i> <!-- Bootstrap edit icon -->
                         </button>
                     </div>
                 </div>
@@ -285,9 +300,86 @@ function checkTodo(evt, localTodoId) {
     });
 }
 
+//
+function editTodo (localTodoId) {
+    //get only the reference of the todo that we need to edit
+    const localTodo = document.getElementById('todo-' + localTodoId);
+    // Look up the full todo object from the local cache using its local index
+    const todo = todos[localTodoId];
+    // manual index counter to reference todos by position in array
+    let arrId = 0; 
+    
+    //disable all the editing buttons of other todos 
+    for (const t of todos) {
+        if(arrId != localTodoId) {
+            document.getElementById(`edit-btn-${arrId}`).disabled = true;
+        }
+        arrId ++;
+    }
 
+    //modifty the html, mainly replacing the static title and notes with input fields a
+    // and the edit button with a save button
+    localTodo.innerHTML = 
+                `<div class="row"> <!-- Bootstrap row — 3 columns: checkbox | content | delete -->
 
-///// User Functions //////
+                    <!-- Col 1: Checkbox — ticked if todo is complete -->
+                    <div class="col-1 d-flex justify-content-center align-items-center">
+                        <input onclick="checkTodo(event, ${localTodoId})"          
+                               class="form-check-input me-1 check-large" 
+                               type="checkbox" 
+                               value="" 
+                               id="checkbox-${localTodoId}"                        
+                               ${todo.complete ? 'checked' : ''}>            
+                               <!-- checked attribute added if todo.complete is true -->
+                    </div>
+
+                    <!-- Col 8: Todo title and notes — strikethrough if complete -->
+                    <div class="col-9">
+                        <input type="text" id="edit-title-${localTodoId}" value="${todo.title}" class="form-control-plaintext p-0 m-0 text-primary">
+                        <input type="text" id="edit-notes-${localTodoId}" value="${todo.notes}" class="form-control-plaintext p-0 m-0 text-primary" style="font-size: 0.875em;">
+                    </div>
+
+                    <!-- Col 1: Delete button — passes arrId so deleteTodo knows which todo -->
+                    <div class="col-1 d-flex justify-content-center align-items-center">
+                        <button onclick="deleteTodo(${localTodoId})" class="btn btn-danger">
+                            <i class="bi bi-trash-fill"></i> <!-- Bootstrap trash icon -->
+                        </button>
+                    </div>
+
+                     <!-- Col 1: Edit button — passes arrId so editTodo knows which todo -->
+                    <div class="col-1 d-flex justify-content-center align-items-center">
+                        <button onclick="saveTodo(${localTodoId})" class="btn btn-success">
+                            <i class="bi bi-save"></i> <!-- Bootstrap save icon -->
+                        </button>
+                    </div>
+                </div>`;
+
+}
+
+function saveTodo(localTodoId) {
+    // Look up the full todo object from the local cache using its local index
+    const todo = todos[localTodoId];
+
+    // Immediately update the local todo's title and note content to match the newly edited text.
+    todo.title = document.getElementById(`edit-title-${localTodoId}`).value;
+    todo.notes = document.getElementById(`edit-notes-${localTodoId}`).value;
+
+    // Guard: verify the user is authenticated before proceeding;
+    // redirects to 'home' if not, otherwise runs the callback
+    checkAndRedirect('home', () => {
+        fetch(`${BASE_URI}todo/`, {
+            mode: 'cors',       // enable cross-origin requests
+            method: 'PATCH',    // partial update — only modifying the 'title' and notes field
+            headers: {
+                'X-Api-Key': localStorage.getItem("todopal_token"), // authenticate the request
+                'X-Api-User': localStorage.getItem("todopal_user")  // identify the user
+            },
+            body: getFormData(todo)  // serialize the updated todo as form data for the request body
+        })
+        .then(loadTodos)                    // refresh the todo list on success
+        .catch(err => console.error(err));  // log any network or fetch errors
+    });
+}
 
 function registerUser() {
     // Navigate to the registration view, then set up the form once it's rendered
@@ -305,8 +397,31 @@ function registerUser() {
             })
             // On success: navigate to the login view, then bind the login handler
             // targeting 'home' as the post-login destination, with bindHome as its callback
-            .then(() => showView('login').then(() => bindLogin('home', bindHome)))
+            .then(() => showView('login').then(() => bindLogin('home', loadTodos)))
             .catch(err => console.error(err)); // log any network or fetch errors
         });
     });
+}
+function logoutUser() {
+    let token = localStorage.getItem('todopal_token'); // Check if a token exists in localStorage
+
+    if(token) {
+        // Token is valid — user is authenticated
+        // Submit the logout instruction to the API
+        fetch(`${BASE_URI}logout`, {
+            mode: 'cors',    // enable cross-origin requests
+            method: 'POST',  // create a new user resource
+            headers: {
+                'X-Api-Key': token, // authenticate the request
+                'X-Api-User': localStorage.getItem("todopal_user")  // identify the user
+            }
+        })
+        .then(() => {
+            localStorage.removeItem('todopal_token'); // clear token
+            localStorage.removeItem('todopal_user');  // clear user
+            updateNavbar();                           // hide logout button
+            showView('login').then(() => bindLogin('home', loadTodos)); // redirect to login
+        })
+        .catch(err => console.error(err)); // log any network or fetch errors         
+    }
 }

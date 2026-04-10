@@ -145,8 +145,6 @@ $endPoints['user'] = function (string $requestMethod, array $requestData): void 
             //token has expired or is invalid
             sendResponse(null, 403, 'Missing, invalid or expired token.');
         }
-
-        //sendResponse(null, 501, 'Deleting a user has not yet been implemented.');
     } else {
         sendResponse(null, 405, 'Method not allowed.');
     }
@@ -277,8 +275,6 @@ function cors() {
         exit(0);
     }
 }
-
-
 
 /* Run the function associated with the endpoint we received */
 try {
