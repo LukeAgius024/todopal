@@ -1,0 +1,33 @@
+{
+	"info": {
+		"_postman_id": "92893fa0-c41e-402c-b918-d24d59e97611",
+		"name": "Basic Tests",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "50269402",
+		"_collection_link": "https://lukepinzell-1379894.postman.co/workspace/TodoPalLuke~33efca7e-138a-4b29-955c-73d064394561/collection/50269402-92893fa0-c41e-402c-b918-d24d59e97611?action=share&source=collection_link&creator=50269402"
+	},
+	"item": [
+		{
+			"name": "Welcome Test",
+			"request": {
+				"method": "GET",
+				"header": []
+			},
+			"response": []
+		},
+		{
+			"name": "404 Test",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URI}}abc123",
+					"host": [
+						"{{BASE_URI}}abc123"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

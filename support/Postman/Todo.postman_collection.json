@@ -1,36 +1,12 @@
 {
 	"info": {
-		"_postman_id": "0aeeef75-65db-4a96-b203-04817ef6a17f",
+		"_postman_id": "963ebb39-f529-4efe-9dae-4b52bd27a401",
 		"name": "Todo",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "2431004"
+		"_exporter_id": "50269402",
+		"_collection_link": "https://lukepinzell-1379894.postman.co/workspace/TodoPalLuke~33efca7e-138a-4b29-955c-73d064394561/collection/50269402-963ebb39-f529-4efe-9dae-4b52bd27a401?action=share&source=collection_link&creator=50269402"
 	},
 	"item": [
-		{
-			"name": "Get All",
-			"request": {
-				"method": "GET",
-				"header": [
-					{
-						"key": "x-api-key",
-						"value": "{{token}}",
-						"type": "text"
-					},
-					{
-						"key": "x-api-user",
-						"value": "{{user}}",
-						"type": "text"
-					}
-				],
-				"url": {
-					"raw": "{{BASE_URI}}todo",
-					"host": [
-						"{{BASE_URI}}todo"
-					]
-				}
-			},
-			"response": []
-		},
 		{
 			"name": "Add Todo",
 			"request": {
@@ -52,12 +28,12 @@
 					"formdata": [
 						{
 							"key": "title",
-							"value": "Conquer The Galaxy",
+							"value": "Test Task",
 							"type": "text"
 						},
 						{
 							"key": "notes",
-							"value": "Start with Earth",
+							"value": "This is my test task abc",
 							"type": "text"
 						}
 					]
@@ -92,17 +68,17 @@
 					"formdata": [
 						{
 							"key": "title",
-							"value": "Conquer The Galaxy",
+							"value": "Test Task",
 							"type": "text"
 						},
 						{
 							"key": "notes",
-							"value": "Start with Earth",
+							"value": "This is my test task abc",
 							"type": "text"
 						},
 						{
 							"key": "complete",
-							"value": "false",
+							"value": "1",
 							"type": "text"
 						},
 						{
@@ -111,6 +87,70 @@
 							"type": "text"
 						}
 					]
+				},
+				"url": {
+					"raw": "{{BASE_URI}}todo",
+					"host": [
+						"{{BASE_URI}}todo"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get All",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
+				"url": {
+					"raw": "{{BASE_URI}}todo",
+					"host": [
+						"{{BASE_URI}}todo"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Specific",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
 				},
 				"url": {
 					"raw": "{{BASE_URI}}todo",
@@ -137,41 +177,17 @@
 						"type": "text"
 					}
 				],
+				"body": {
+					"mode": "formdata",
+					"formdata": []
+				},
 				"url": {
-					"raw": "{{BASE_URI}}todo/1",
+					"raw": "{{BASE_URI}}todo/5",
 					"host": [
 						"{{BASE_URI}}todo"
 					],
 					"path": [
-						"1"
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "Get A Todo",
-			"request": {
-				"method": "GET",
-				"header": [
-					{
-						"key": "x-api-key",
-						"value": "{{token}}",
-						"type": "text"
-					},
-					{
-						"key": "x-api-user",
-						"value": "{{user}}",
-						"type": "text"
-					}
-				],
-				"url": {
-					"raw": "{{BASE_URI}}todo/1",
-					"host": [
-						"{{BASE_URI}}todo"
-					],
-					"path": [
-						"1"
+						"5"
 					]
 				}
 			},

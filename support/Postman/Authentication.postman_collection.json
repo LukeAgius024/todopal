@@ -1,9 +1,10 @@
 {
 	"info": {
-		"_postman_id": "0225ae65-420e-4de2-b7e6-ab5f0caef385",
+		"_postman_id": "88d95ada-43b5-428c-bcc9-9f2b48cc1571",
 		"name": "Authentication",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "2431004"
+		"_exporter_id": "50269402",
+		"_collection_link": "https://lukepinzell-1379894.postman.co/workspace/TodoPalLuke~33efca7e-138a-4b29-955c-73d064394561/collection/50269402-88d95ada-43b5-428c-bcc9-9f2b48cc1571?action=share&source=collection_link&creator=50269402"
 	},
 	"item": [
 		{
@@ -13,11 +14,13 @@
 					"listen": "test",
 					"script": {
 						"exec": [
-							"var responseBody = pm.response.json();",
+							"let responseBody = pm.response.json();",
 							"pm.environment.set(\"user\", responseBody.data.user);",
 							"pm.environment.set(\"token\", responseBody.data.token);"
 						],
-						"type": "text/javascript"
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
 					}
 				}
 			],
@@ -29,12 +32,12 @@
 					"formdata": [
 						{
 							"key": "email",
-							"value": "keith@icemalta.com",
+							"value": "rosalba@gmail.com",
 							"type": "text"
 						},
 						{
 							"key": "password",
-							"value": "MyPassword123",
+							"value": "pass123",
 							"type": "text"
 						}
 					]

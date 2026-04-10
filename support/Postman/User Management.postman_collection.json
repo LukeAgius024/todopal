@@ -1,9 +1,10 @@
 {
 	"info": {
-		"_postman_id": "b1922c05-0a9f-4956-8448-0064b567f39a",
+		"_postman_id": "51999459-f77c-4aea-93aa-2eb609245c6b",
 		"name": "User Management",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-		"_exporter_id": "2431004"
+		"_exporter_id": "50269402",
+		"_collection_link": "https://lukepinzell-1379894.postman.co/workspace/TodoPalLuke~33efca7e-138a-4b29-955c-73d064394561/collection/50269402-51999459-f77c-4aea-93aa-2eb609245c6b?action=share&source=collection_link&creator=50269402"
 	},
 	"item": [
 		{
@@ -16,12 +17,12 @@
 					"formdata": [
 						{
 							"key": "email",
-							"value": "keith@icemalta.com",
+							"value": "rosalba@gmail.com",
 							"type": "text"
 						},
 						{
 							"key": "password",
-							"value": "MyPassword123",
+							"value": "pass123",
 							"type": "text"
 						}
 					]
@@ -36,64 +37,64 @@
 			"response": []
 		},
 		{
-			"name": "Modify A User",
+			"name": "Modify User",
 			"request": {
 				"method": "PATCH",
-				"header": [],
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
 				"body": {
 					"mode": "formdata",
 					"formdata": [
 						{
-							"key": "email",
-							"value": "keith@icemalta.com",
-							"type": "text"
-						},
-						{
 							"key": "password",
-							"value": "MyPassword123",
+							"value": "pass1234",
 							"type": "text"
 						}
 					]
 				},
 				"url": {
-					"raw": "{{BASE_URI}}user/1",
+					"raw": "{{BASE_URI}}user",
 					"host": [
 						"{{BASE_URI}}user"
-					],
-					"path": [
-						"1"
 					]
 				}
 			},
 			"response": []
 		},
 		{
-			"name": "Delete A User",
+			"name": "Delete User",
 			"request": {
 				"method": "DELETE",
-				"header": [],
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
 				"body": {
 					"mode": "formdata",
-					"formdata": [
-						{
-							"key": "email",
-							"value": "keith@icemalta.com",
-							"type": "text"
-						},
-						{
-							"key": "password",
-							"value": "MyPassword123",
-							"type": "text"
-						}
-					]
+					"formdata": []
 				},
 				"url": {
-					"raw": "{{BASE_URI}}user/1",
+					"raw": "{{BASE_URI}}user",
 					"host": [
 						"{{BASE_URI}}user"
-					],
-					"path": [
-						"1"
 					]
 				}
 			},
