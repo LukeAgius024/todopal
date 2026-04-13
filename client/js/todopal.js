@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", init)
 
 const BASE_URI = 'http://localhost:8000/todopal/api/'; // Base URL for all API calls
 let todos = []; // In-memory cache of the current user's todos
+let userAccount = {}; // In-memory cache of the current user's account info
 
 function init() {
     setInitialColorMode();
@@ -24,6 +25,7 @@ function setInitialColorMode() {
 //if user is logged in, display sign out button
 function updateNavbar() {
     let token = localStorage.getItem('todopal_token'); // Check if a token exists in localStorage
+    document.getElementById('accountBtn').style.display = token ? 'block' : 'none';
     document.getElementById('logoutBtn').style.display = token ? 'block' : 'none';
 }
 
@@ -130,7 +132,10 @@ function bindLogin(redirect, cb) {
             // e.g. showView('home').then(loadTodos)
             showView(redirect).then(cb);
         })
-        .catch(err => console.error(err)); // Log any errors (network, invalid JSON, etc.)
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
     });
 }
 
@@ -164,7 +169,10 @@ function bindHome() {
                 body: todoData  // The form data containing the new todo details
             })
             .then(loadTodos)              // Reload the todo list to reflect the newly added todo
-            .catch(err => console.error(err)); // Log any errors (network, invalid JSON, etc.)
+            .catch(err => {
+                console.error(err); // log any errors (network, invalid JSON etc.)
+                showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+            });
         })
     });
 }
@@ -190,7 +198,10 @@ function loadTodos() {
             displayTodos();    // render the todos into the DOM
             bindHome();        // wire up the todo form now that home view is loaded
         })
-        .catch(err => console.error(err)); // log any errors (network, invalid JSON etc.)
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
     });
 }
 
@@ -271,7 +282,10 @@ function deleteTodo(localTodoId) {
             }
         })
         .then(loadTodos)                        // refresh the todo list on success
-        .catch(err => console.error(err));      // log any network or fetch errors
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
     });
 }
 
@@ -296,7 +310,10 @@ function checkTodo(evt, localTodoId) {
             body: getFormData(todo)  // serialize the updated todo as form data for the request body
         })
         .then(loadTodos)                    // refresh the todo list on success
-        .catch(err => console.error(err));  // log any network or fetch errors
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
     });
 }
 
@@ -377,7 +394,10 @@ function saveTodo(localTodoId) {
             body: getFormData(todo)  // serialize the updated todo as form data for the request body
         })
         .then(loadTodos)                    // refresh the todo list on success
-        .catch(err => console.error(err));  // log any network or fetch errors
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
     });
 }
 
@@ -398,7 +418,10 @@ function registerUser() {
             // On success: navigate to the login view, then bind the login handler
             // targeting 'home' as the post-login destination, with bindHome as its callback
             .then(() => showView('login').then(() => bindLogin('home', loadTodos)))
-            .catch(err => console.error(err)); // log any network or fetch errors
+            .catch(err => {
+                console.error(err); // log any errors (network, invalid JSON etc.)
+                showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+            });
         });
     });
 }
@@ -422,6 +445,122 @@ function logoutUser() {
             updateNavbar();                           // hide logout button
             showView('login').then(() => bindLogin('home', loadTodos)); // redirect to login
         })
-        .catch(err => console.error(err)); // log any network or fetch errors         
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });        
     }
+}
+
+function loadAccount () {
+    // Verify authentication before fetching — redirects to login if token is invalid
+    checkAndRedirect('account', () => {
+
+        // Fetch the account info of current user from the API
+        fetch(`${BASE_URI}user`, {
+            mode: 'cors',
+            method: 'GET', // GET because we are reading data, not modifying it
+            headers: {
+                'X-Api-Key': localStorage.getItem("todopal_token"), // authenticate the request
+                'X-Api-User': localStorage.getItem("todopal_user")  // identify the user
+            }
+        })
+        .then(res => res.json()) // unpack raw response into a usable JS object
+        .then(res => {
+            userAccount = res.data;  // store fetched todos in the global todos array
+            displayUser();    // render the todos into the DOM
+        })
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
+    });
+}
+
+function displayUser() {
+    document.getElementById('accountEmail').value = userAccount.email;
+    document.getElementById('accountAccessLevel').innerHTML = userAccount.accessLevel;
+}
+
+function updateEmail() {
+
+    // Immediately update the User email address to match the newly edited text.
+    userAccount.email = document.getElementById('accountEmail').value;
+
+    // Guard: verify the user is authenticated before proceeding;
+    // redirects to 'account' if not, otherwise runs the callback
+    checkAndRedirect('account', () => {
+        fetch(`${BASE_URI}user`, {
+            mode: 'cors',       // enable cross-origin requests
+            method: 'PATCH',    // partial update — only modifying the 'title' and notes field
+            headers: {
+                'X-Api-Key': localStorage.getItem("todopal_token"), // authenticate the request
+                'X-Api-User': localStorage.getItem("todopal_user")  // identify the user
+            },
+            body: getFormData(userAccount)  // serialize the updated todo as form data for the request body
+        })
+        .then(res => res.json()) // unpack raw response into a usable JS object
+        .then(res => {
+            if(res.data) {
+                userAccount = res.data;
+                displayUser();
+                showAlert('Email updated successfully!');
+            } else {
+                //API level errors (invalid data, server logic errors etc
+                showAlert(res.error, 'danger');
+            }
+        })                  
+        .catch(err => {
+            console.error(err); // log any errors (network, invalid JSON etc.)
+            showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+        });
+    });
+}
+
+function updatePassword() {
+    newPassword = document.getElementById('newPassword').value;
+    confirmPassword = document.getElementById('confirmPassword').value;
+
+    //check that both password content match
+    if(newPassword === confirmPassword) {
+        
+        // Guard: verify the user is authenticated before proceeding;
+        // redirects to 'account' if not, otherwise runs the callback
+        checkAndRedirect('account', () => {
+            fetch(`${BASE_URI}user`, {
+                mode: 'cors',       // enable cross-origin requests
+                method: 'PATCH',    // partial update — only modifying the 'title' and notes field
+                headers: {
+                    'X-Api-Key': localStorage.getItem("todopal_token"), // authenticate the request
+                    'X-Api-User': localStorage.getItem("todopal_user")  // identify the user
+                },
+                body: getFormData({password: newPassword})  // serialize the updated todo as form data for the request body
+            })
+            .then(res => res.json()) // unpack raw response into a usable JS object
+            .then(res => {
+                if(res.data) {
+                    userAccount = res.data;
+                    displayUser();
+                    showAlert('Password updated successfully!');
+                } else {
+                    //API level errors (invalid data, server logic errors etc
+                    showAlert(res.error, 'danger');
+                }
+            })                  
+            .catch(err => {
+                console.error(err); // log any errors (network, invalid JSON etc.)
+                showAlert(`An error occurred: ${err.message}. Please try again.`, 'danger');
+            });
+        });
+    } else {
+        showAlert('Passwords do not match. Please try again.', 'danger');
+    }
+}
+
+function showAlert(message, type = 'success') {
+    const alertArea = document.getElementById('alertArea');
+    alertArea.className = `alert alert-${type}`;
+    alertArea.textContent = message;
+    alertArea.style.display = 'block';
+    setTimeout(() => alertArea.style.display = 'none', 5000); // auto hide after 3 seconds
 }

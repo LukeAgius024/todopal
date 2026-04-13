@@ -34,3 +34,6 @@ CREATE TABLE Todo(
 );
     
     
+SELECT * FROM User;
+
+SELECT * FROM AccessToken;

@@ -37,13 +37,15 @@ class User implements JsonSerializable
     //Returns -  The User instance (modified) with the id generated from the DB
     public static function save(User $user): User
     {
-        $hashed = password_hash($user->password, PASSWORD_DEFAULT);
+ 
         if ($user->getId() === 0) {
             // Inserting a new user
+            $hashed = password_hash($user->password, PASSWORD_DEFAULT);
             $sql = 'INSERT INTO User(email, password, accessLevel) VALUES (:email, :password, :accessLevel)';
             $sth = self::$db->prepare($sql);
         } else {
             // Updating an existing user
+            $hashed = $user->getPassword(); // already hashed, leave it as is
             $sql = 'UPDATE User SET email = :email, password = :password, accessLevel = :accessLevel WHERE id = :id';
             $sth = self::$db->prepare($sql);
             $sth->bindValue('id', $user->getId());

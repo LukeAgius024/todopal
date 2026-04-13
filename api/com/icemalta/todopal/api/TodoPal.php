@@ -90,7 +90,24 @@ $endPoints['404'] = function (string $requestMethod, array $requestData): void {
 };
 
 $endPoints['user'] = function (string $requestMethod, array $requestData): void {
-    if ($requestMethod === 'POST') {
+    
+    if ($requestMethod === 'GET') {
+        // Delete a user
+        if (checkToken($requestData)) { 
+            //get the current user id which is logged in
+            $userId = $requestData['user'];
+            //load the current user object from the db
+            $dbUser = User::loadSingle($userId);
+            if($dbUser === null) {
+                sendResponse(null, 404, 'Requested User is not available.');
+            } else {
+                sendResponse($dbUser);
+            }
+        } else {
+            //token has expired or is invalid
+            sendResponse(null, 403, 'Missing, invalid or expired token.');
+        }
+    } elseif ($requestMethod === 'POST') {
         // Register a new user
         $email = $requestData['email'];
         $password = $requestData['password'];
@@ -118,7 +135,7 @@ $endPoints['user'] = function (string $requestMethod, array $requestData): void 
                     $dbUser->setEmail($email);
                 }
                 if(!empty($password)) {
-                    $dbUser->setPassword($password);
+                    $dbUser->setPassword(password_hash($password, PASSWORD_DEFAULT));
                 }
                 
                 $updatedUser = User::save($dbUser);
